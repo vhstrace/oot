@@ -12,8 +12,10 @@ or iQue parts.
 
 Work on the `cheat-hunt` branch. Everything you make goes in `cheats/`:
 
-- `cheats/oot_patches.md`: one entry per patch or GameShark code.
+- `cheats/oot_patches.md`: one entry per patch.
 - `cheats/patches/<slug>.diff`: the C source change for a patch.
+- `cheats/oot_gameshark.md`: one entry per GameShark code (user's
+  choice, 2026-12-05). Never put a code in `oot_patches.md`.
 
 The Mac copies these back later. It builds the ROM, makes the BPS
 patches and syncs Batocera and MinUI. None of that is possible here, so
@@ -91,9 +93,12 @@ function name and source file), and what the patched code does.
 - Side effects and limits.
 ```
 
-For a GameShark code, put `**Codes:** \`8011A5D0 0010\` + ...` in place of
-**Source diff:** and **Changes:**, and the map symbol, struct field and
-source file in **Evidence:**.
+A GameShark code's entry goes at the bottom of `cheats/oot_gameshark.md`.
+Put `**Codes:** \`8011A5D0 0010\` + ...` in place of **Source diff:** and
+**Changes:**, and the map symbol, struct field and source file in
+**Evidence:**. When a code and a patch do the same thing, each gets its
+own entry in its own file, with a line in each that points to the other
+(for example `**GameShark version:** see "<title>" in oot_gameshark.md`).
 
 - Newest entry last, in **Recorded:** order. Use simple technical
   English.

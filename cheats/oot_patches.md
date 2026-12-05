@@ -1,8 +1,9 @@
-# The Legend of Zelda: Ocarina of Time (US NTSC 1.0) patches and GameShark codes
+# The Legend of Zelda: Ocarina of Time (US NTSC 1.0) patches
 
 Made in cloud sessions on the `cheat-hunt` branch. See `.claude/CLAUDE.md`
 for the rules. Each patch's C change is in `patches/<slug>.diff`. The Mac
-builds them into BPS patches. Newest entry last.
+builds them into BPS patches. Newest entry last. GameShark codes are in
+`oot_gameshark.md`.
 
 ## Adult Link rides his horse backwards
 

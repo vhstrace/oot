@@ -4,7 +4,7 @@ Proposed OoT versions of the ALTTP cheats tagged `demo-ready`
 (`snes/AsarUSALTTPDisassembly/game_genie/alttp_game_genie.md` and
 `alttp_game_genie_long_codes.md`). The ALTTP title is in parentheses when
 it differs. Source pointers are starting points, not checked fixes.
-Checked items have an entry in `oot_patches.md`.
+Checked items have an entry in `oot_patches.md` or `oot_gameshark.md`.
 
 ALTTP cheats left out because OoT has nothing like them: Pegasus Boots
 dash (dash without boots, steer while dashing, dash starts at once), Magic
