@@ -225,7 +225,8 @@ code 0x800a1d30 -> RAM 0x800a1d30: 858d0110 lh t5,272(t4) => 240d0001 li t5,1
 
 ## A new game starts with the debug save
 
-**Codes:** `D1090C3A 3FF0` + `81090C3A 403B` + `D1090C5A FFF1` + `81090C5A 0000`
+**Codes (US 1.0):** `D1090C3A 3FF0` + `81090C3A 403B` + `D1090C5A FFF1` + `81090C5A 0000`
+**Codes for US 1.2 (Rev 2):** `D109127A 4184` + `8109127A 41CF` + `D109129A FFF1` + `8109129A 0000`
 **Patch version:** see "A new game starts with the debug save" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:49
 
@@ -244,7 +245,19 @@ code 0x80090c38 -> RAM 0x80090c38: 0c023ff0 jal 0x8008ffc0 => 0c02403b jal 0x800
 code 0x80090c58 -> RAM 0x80090c58: 3419fff1 li t9,0xfff1 => 34190000 li t9,0x0
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. In 1.2 `Sram_InitNewSave` is 0x80090610
+and `Sram_InitDebugSave` is 0x8009073C (map). 2 writes, 4 lines with
+checks. From the matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+code 0x80091278 -> RAM 0x80091278: 0c024184 jal 0x80090610 => 0c0241cf jal 0x8009073c
+code 0x80091298 -> RAM 0x80091298: 3419fff1 li t9,0xfff1 => 34190000 li t9,0x0
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
