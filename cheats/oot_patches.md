@@ -616,6 +616,7 @@ not need a change. `git apply --check` passes, and it builds.
 
 **Source diff:** `patches/links-house-door-leads-to-sages-chamber.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "Link's house door leads to the Chamber of the Sages" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:15:02
 
 **Mechanism:** when Link walks onto an exit floor,

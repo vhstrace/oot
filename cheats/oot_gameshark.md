@@ -633,3 +633,40 @@ player 0x80835638 -> RAM 0x8038dfd8: 10000004 b 0x8083564c => 10000001 b 0x80835
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+
+## Link's house door leads to the Chamber of the Sages
+
+**Codes:** `D11DA2BA 0211` + `811DA2BA 006B`
+**Patch version:** see "Link's house door leads to the Chamber of the Sages" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** The patch sets `play->nextEntranceIndex = ENTR_CHAMBER_OF_THE_SAGES_0`
+(0x06B) when Link takes an exit in Link's house. The only exit there
+leads to `ENTR_KOKIRI_FOREST_3` (0x211), and no other scene or code uses
+that entrance. This code watches `nextEntranceIndex` and changes 0x211
+to 0x06B. It is set when Link walks into the door and read when the fade
+out ends, so the GameShark has several frames to change it.
+
+**Evidence:** The PlayState was found in RAM (save state in Link's house) by its
+`main` pointer (`Play_Main`, 0x8009CAC8): it is at 0x801C84A0. Its
+`sceneId` (0xA4) reads 0x0034 (`SCENE_LINKS_HOUSE`).
+`nextEntranceIndex` is at 0x11E1A (`include/play_state.h`), so the
+address is 0x801DA2BA. Link's house exit lists are in
+`extracted/ntsc-1.0/assets/scenes/indoors/link_home/`. 1 write, 2 lines. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+data RAM 0x801da2ba (PlayState 0x801c84a0 + 0x11E1A, nextEntranceIndex): 0x0211 (ENTR_KOKIRI_FOREST_3) => 0x006B (ENTR_CHAMBER_OF_THE_SAGES_0)
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- The PlayState address was measured once. It comes from the same
+  allocation that put the player overlay at the same address in the
+  title demo and in Link's house, so it should not move, but if the code
+  does nothing, this is the first thing to check.
+- Like the patch, the Chamber of the Sages may play a cutscene or have
+  no exit, depending on the story.
