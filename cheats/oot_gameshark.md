@@ -815,7 +815,8 @@ player 0x80845e40 -> RAM 0x8039ef90: 10000002 b 0x80845e4c => 1000fffa b 0x80845
 
 ## All floors are slippery like ice
 
-**Codes:** `D139FE48 5521` + `8139FE48 5529`
+**Codes (US 1.0):** `D139FE48 5521` + `8139FE48 5529`
+**Codes for US 1.2 (Rev 2):** `D13A067C 5521` + `813A067C 5529`
 **Patch version:** see "All floors are slippery like ice" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -831,7 +832,17 @@ makes the check always true. This code changes `bnel t1,at` to
 player 0x808474a8 -> RAM 0x8039fe48: 55210006 bnel t1,at,0x808474c4 => 55290006 bnel t1,t1,0x808474c4
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 1 writes, 2 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+player 0x8084752c -> RAM 0x803a067c: 55210006 bnel t1,at,0x80847548 => 55290006 bnel t1,t1,0x80847548
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
@@ -846,6 +857,9 @@ player 0x808474a8 -> RAM 0x8039fe48: 55210006 bnel t1,at,0x808474c4 => 55290006 
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+- In US 1.2 the player overlay loads at 0x80389310. This was measured
+  only in the title demo on 2026-12-05 (in 1.0 the title demo and
+  Link's house gave the same address).
 
 ## Adult Link rides his horse backwards
 
