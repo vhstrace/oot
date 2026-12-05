@@ -271,7 +271,7 @@ code 0x80012e50 -> RAM 0x80012e50: 02202825 move a1,s1 => afa70010 sw a3,16(sp)
 
 ## Music and sound effects play 2 whole tones higher
 
-**Codes:** `81127E90 3FA1`
+**Codes:** `D1127E90 3F80` + `81127E90 3FA1`
 **Patch version:** see "Music and sound effects play 2 whole tones higher" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -286,7 +286,7 @@ upper halfword of `resampleRate` as 0x3FA1, which makes it 1.2578125
 
 **Evidence:** `gAudioCtx` is 0x80125630 (map). `audioBufferParameters` is at
 0x2848 and `resampleRate` at 0x18 in it (`include/audio.h`), so the
-address is 0x80127E90. Read in RAM (save state): 0x3F800000 (1.0). 1 write, 1 line. Original and new words (VRAM from
+address is 0x80127E90. Read in RAM (save state): 0x3F800000 (1.0). 1 write, 2 lines with checks. Original and new words (VRAM from
 `oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
 
 ```
@@ -298,7 +298,10 @@ data RAM 0x80127e90 (gAudioCtx 0x80125630 + 0x2848 + 0x18, audioBufferParameters
 **Caveats:**
 
 - Not tested.
-- No D1 check is needed: this is a fixed variable, not code.
+- The D1 check only writes while the value is still 1.0. Once the code
+  has written it, the check fails and nothing more is written. The check
+  also keeps the code from writing on other ROM versions, where this
+  address may hold something else.
 - The GameShark writes it again after the audio heap resets it.
 
 ## The sword hits enemies across most of the screen
