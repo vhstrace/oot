@@ -126,7 +126,8 @@ code 0x800a1d38 -> RAM 0x800a1d38: aca2000c sw v0,12(a1) => a44d0010 sh t5,16(v0
 
 ## The game runs 1.5 times as fast
 
-**Codes:** `D10A1644 A040` + `810A1644 ACA2` + `D10A1646 0010` + `810A1646 000C` + `D10A1654 A04D` + `810A1654 25AD` + `D10A1656 0011` + `810A1656 FFFF` + `D10A1658 ACA2` + `810A1658 A44D` + `D10A165A 000C` + `810A165A 0010`
+**Codes (US 1.0):** `D10A1644 A040` + `810A1644 ACA2` + `D10A1646 0010` + `810A1646 000C` + `D10A1654 A04D` + `810A1654 25AD` + `D10A1656 0011` + `810A1656 FFFF` + `D10A1658 ACA2` + `810A1658 A44D` + `D10A165A 000C` + `810A165A 0010`
+**Codes for US 1.2 (Rev 2):** `D10A1D1C A040` + `810A1D1C ACA2` + `D10A1D1E 0010` + `810A1D1E 000C` + `D10A1D34 A04D` + `810A1D34 25AD` + `D10A1D36 0011` + `810A1D36 FFFF` + `D10A1D38 ACA2` + `810A1D38 A44D` + `D10A1D3A 000C` + `810A1D3A 0010`
 **Patch version:** see "The game runs 1.5 times as fast" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:49
 
@@ -147,7 +148,22 @@ code 0x800a1654 -> RAM 0x800a1654: a04d0011 sb t5,17(v0) => 25adffff addiu t5,t5
 code 0x800a1658 -> RAM 0x800a1658: aca2000c sw v0,12(a1) => a44d0010 sh t5,16(v0)
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** In 1.2, `Graph_TaskSet00` also stores `xScale` and
+`yScale` (`#if OOT_VERSION >= PAL_1_0`), so the code around the store is
+in a different order: `sb zero,16(v0)` is at 0x800A1D1C, `lh t5,272(t4)`
+at 0x800A1D30, `sb t5,17(v0)` at 0x800A1D34 and `sw v0,12(a1)` at
+0x800A1D38. The instructions between them don't change `a1` or `v0`. The
+same change as in 1.0 fits. 6 writes, 12 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+code 0x800a1d1c -> RAM 0x800a1d1c: a0400010 sb zero,16(v0) => aca2000c sw v0,12(a1)
+code 0x800a1d34 -> RAM 0x800a1d34: a04d0011 sb t5,17(v0) => 25adffff addiu t5,t5,-1
+code 0x800a1d38 -> RAM 0x800a1d38: aca2000c sw v0,12(a1) => a44d0010 sh t5,16(v0)
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
