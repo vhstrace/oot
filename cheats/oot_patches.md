@@ -1062,6 +1062,7 @@ arrow doesn't move. `git apply --check` passes, and it builds.
 
 **Source diff:** `patches/every-arrow-is-ice.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "Every arrow is an ice arrow" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:33:50
 
 **Mechanism:** `func_8083442C` (`z_player.c`) spawns the arrow when
