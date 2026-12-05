@@ -97,6 +97,7 @@ rupee tracker type. `git apply --check` passes, and it builds.
 
 **Source diff:** `cheats/patches/link-runs-twice-as-fast.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "Link runs twice as fast" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:00:05
 
 Tags: `demo-ready` `play-start` `curated` `video-ready`
