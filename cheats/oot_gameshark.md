@@ -435,3 +435,34 @@ data RAM 0x80127e90 (gAudioCtx 0x80125630 + 0x2848 + 0x18, audioBufferParameters
 - Not tested.
 - No D1 check is needed: this is a fixed variable, not code.
 - The GameShark writes it again after the audio heap resets it.
+
+## The sword hits enemies across most of the screen
+
+**Codes:** `D107B4FE 4496` + `8107B4FE 46EA`
+**Patch version:** see "The sword hits enemies across most of the screen" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** `Player_CalcMeleeWeaponTipPositions` (`src/code/z_player_lib.c`,
+in `code`) does `sMeleeWeaponTipOffsetFromLeftHand1.x += 1200.0f;`. The
+patch makes it 30000.0f. This code changes `lui at,0x4496` (1200.0f) to
+`lui at,0x46EA` (29952.0f).
+
+**Evidence:** `Player_CalcMeleeWeaponTipPositions` is in `code` (map), so this is a
+fixed address, not the player overlay. 1 writes, 2 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x8007b4fc -> RAM 0x8007b4fc: 3c014496 lui at,0x4496 => 3c0146ea lui at,0x46ea
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.

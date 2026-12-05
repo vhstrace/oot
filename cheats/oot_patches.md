@@ -750,6 +750,7 @@ again only while the button of the item in Link's hand is held.
 
 **Source diff:** `patches/sword-hits-across-the-screen.diff`
 **Changes:** built on the Mac. Changes `code` (`z_player_lib.c`).
+**GameShark version:** see "The sword hits enemies across most of the screen" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:18:36
 
 Tags: `demo-ready` `play-start` `video-ready` `curated`
