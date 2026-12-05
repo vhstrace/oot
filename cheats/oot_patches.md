@@ -9,6 +9,7 @@ builds them into BPS patches. Newest entry last. GameShark codes are in
 
 **Source diff:** `cheats/patches/adult-link-rides-horse-backwards.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "Adult Link rides his horse backwards" in `oot_gameshark.md`
 **Recorded:** 2026-11-10 23:58:11
 
 Tags: `demo-ready` `video-ready`

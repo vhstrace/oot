@@ -882,3 +882,47 @@ player 0x808474a8 -> RAM 0x8039fe48: 55210006 bnel t1,at,0x808474c4 => 55290006 
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+
+## Adult Link rides his horse backwards
+
+**Codes:** `D13A3A44 51A0` + `813A3A44 11A0` + `D13A3A46 0003` + `813A3A46 0002` + `D13A3A50 8FA7` + `813A3A50 84E2` + `D13A3A52 004C` + `813A3A52 00B6` + `D13A3A94 84E2` + `813A3A94 384F` + `D13A3A96 00B6` + `813A3A96 8000` + `D13A3A98 A602` + `813A3A98 A60F`
+**Patch version:** see "Adult Link rides his horse backwards" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** `Player_Action_8084CC98` (`ovl_player_actor/z_player.c`) does
+`this->yaw = this->actor.shape.rot.y = rideActor->actor.shape.rot.y;`.
+The patch adds 0x8000 to `shape.rot.y` only. This code needs one more
+instruction, so it frees one: the `beqzl t5` / `lw a3,76(sp)` /
+`sb zero,2111(s0)` / `lw a3,76(sp)` block becomes a plain `beqz` with
+one `lw a3,76(sp)` in its delay slot, and the freed word loads
+`lh v0,182(a3)` early. Then `xori t7,v0,0x8000` / `sh t7,182(s0)`
+stores the turned angle, and `this->yaw` still gets `v0`.
+
+**Evidence:** `shape.rot.y` is at 0x0B6 (182) in `Actor` and `yaw` at 0x83C (2092)
+in `Player`. `v0` is not used between the early load and the stores.
+No branch from outside targets the changed words (the only one was the
+`beqzl` itself). 7 writes, 14 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+player 0x8084b0a4 -> RAM 0x803a3a44: 51a00003 beqzl t5,0x8084b0b4 => 11a00002 beqz t5,0x8084b0b0
+player 0x8084b0b0 -> RAM 0x803a3a50: 8fa7004c lw a3,76(sp) => 84e200b6 lh v0,182(a3)
+player 0x8084b0f4 -> RAM 0x803a3a94: 84e200b6 lh v0,182(a3) => 384f8000 xori t7,v0,0x8000
+player 0x8084b0f8 -> RAM 0x803a3a98: a60200b6 sh v0,182(s0) => a60f00b6 sh t7,182(s0)
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in the player overlay (`ovl_player_actor`). It
+  only works while that overlay is loaded at 0x80388B60 (the
+  `sKaleidoAreaPtr` buffer, set by `Play_Init`; measured on 2026-12-05
+  in the title demo and in Link's house, the same both times). The pause
+  menu uses the same RAM. The D1 checks stop the code from writing into
+  it, and the code applies again when the player overlay comes back.
+  Some of the original words are relocated at load time, so the D1
+  values were read from RAM in a save state, not from the ROM. The N64's
+  instruction cache and emulator recompilers can delay or hide the
+  change.
