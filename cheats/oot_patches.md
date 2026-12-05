@@ -2173,6 +2173,7 @@ builds.
 
 **Source diff:** `cheats/patches/game-runs-up-to-3x-as-fast.diff`
 **Changes:** built on the Mac. Changes `code` (`src/code/graph.c`).
+**GameShark version:** see "The game runs up to 3 times as fast" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 20:39:53
 
 Tags: `demo-ready` `play-start` `video-ready` `curated`

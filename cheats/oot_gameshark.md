@@ -124,3 +124,35 @@ code 0x800a1658 -> RAM 0x800a1658: aca2000c sw v0,12(a1) => a44d0010 sh t5,16(v0
   core.
 - The half-speed and up-to-3x codes change the same instructions. Use
   only one of the three.
+
+## The game runs up to 3 times as fast
+
+**Codes:** `D10A1650 858D` + `810A1650 240D` + `D10A1652 0110` + `810A1652 0001`
+**Patch version:** see "The game runs up to 3 times as fast" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:49
+
+**Mechanism:** The patch sets `cfb->updateRate` to 1 in `Graph_TaskSet00`. This
+code changes `lh t5,272(t4)` (the load of `R_UPDATE_RATE`) to
+`li t5,1`, so the next `sb t5,17(v0)` stores 1.
+
+**Evidence:** `Graph_TaskSet00` in `code` (map). `R_UPDATE_RATE` itself is not
+changed, the same as the patch. 2 writes, 4 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x800a1650 -> RAM 0x800a1650: 858d0110 lh t5,272(t4) => 240d0001 li t5,1
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.
+- The half-speed and 1.5x codes change nearby instructions. Use only one
+  of the three.
