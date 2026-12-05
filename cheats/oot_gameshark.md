@@ -635,7 +635,8 @@ data RAM 0x801dab7a (PlayState 0x801c8d60 + 0x11E1A, nextEntranceIndex): 0x0211 
 
 ## Every arrow is a fire arrow
 
-**Codes:** `D138AEFE 000B` + `8138AEFE 0009` + `D138AF26 0002` + `8138AF26 0003`
+**Codes (US 1.0):** `D138AEFE 000B` + `8138AEFE 0009` + `D138AF26 0002` + `8138AF26 0003`
+**Codes for US 1.2 (Rev 2):** `D138B6BE 000B` + `8138B6BE 0009` + `D138B6E6 0002` + `8138B6E6 0003`
 **Patch version:** see "Every arrow is a fire arrow" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -659,7 +660,18 @@ player 0x8083255c -> RAM 0x8038aefc: 0440000b bltz v0,0x8083258c => 04400009 blt
 player 0x80832584 -> RAM 0x8038af24: 240a0002 li t2,2 => 240a0003 li t2,3
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 2 writes, 4 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+player 0x8083256c -> RAM 0x8038b6bc: 0440000b bltz v0,0x8083259c => 04400009 bltz v0,0x80832594
+player 0x80832594 -> RAM 0x8038b6e4: 240a0002 li t2,2 => 240a0003 li t2,3
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
@@ -676,6 +688,9 @@ player 0x80832584 -> RAM 0x8038af24: 240a0002 li t2,2 => 240a0003 li t2,3
   change.
 - Changes the same instructions as "Every arrow is an ice arrow". Use
   only one.
+- In US 1.2 the player overlay loads at 0x80389310. This was measured
+  only in the title demo on 2026-12-05 (in 1.0 the title demo and
+  Link's house gave the same address).
 
 ## Every arrow is an ice arrow
 
