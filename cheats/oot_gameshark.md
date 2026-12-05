@@ -189,3 +189,35 @@ code 0x80090c58 -> RAM 0x80090c58: 3419fff1 li t9,0xfff1 => 34190000 li t9,0x0
   instructions for a short time. Emulators with a recompiler (dynarec)
   may not see the change; if the code does nothing, try an interpreter
   core.
+
+## The low health alarm is silent
+
+**Codes:** `D1065A9C 1040` + `81065A9C 1000`
+**Patch version:** see "The low health alarm is silent" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** In `Health_UpdateBeatingHeart` (`src/code/z_lifemeter.c`) the game plays `NA_SE_SY_HITPOINT_ALARM` when
+`Health_IsCritical()` returns true. The patch removes the call. This
+code changes the `beqz v0` after `jal Health_IsCritical` to `b`, so the
+sound call is always skipped.
+
+**Evidence:** The branch is at 0x80065A9C in `code`, right after the
+`Health_IsCritical` call; its target is past the `Sfx_PlaySfxCentered`
+call. 1 writes, 2 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x80065a9c -> RAM 0x80065a9c: 10400014 beqz v0,0x80065af0 => 10000014 b 0x80065af0
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.

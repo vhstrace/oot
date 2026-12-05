@@ -2849,6 +2849,7 @@ with the base cheats.
 
 **Source diff:** `patches/low-health-alarm-is-silent.diff`
 **Changes:** built on the Mac. Changes `code` (`z_lifemeter.c`).
+**GameShark version:** see "The low health alarm is silent" in `oot_gameshark.md`
 **Recorded:** 2026-11-14 16:02:06
 
 Tags: `demo-ready` `play-start` `curated`
