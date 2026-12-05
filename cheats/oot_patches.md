@@ -408,6 +408,7 @@ frame is still seen, since that frame then runs with the button down.
 
 **Source diff:** `cheats/patches/chests-open-with-no-delay.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "Every chest opens with the short kick" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:06:20
 
 **Mechanism:** This is the OoT version of the ALTTP cheat "No delay for

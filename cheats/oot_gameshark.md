@@ -926,3 +926,39 @@ player 0x8084b0f8 -> RAM 0x803a3a98: a60200b6 sh v0,182(s0) => a60f00b6 sh t7,18
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+
+## Every chest opens with the short kick
+
+**Codes:** `D13952D0 1081` + `813952D0 1000`
+**Patch version:** see "Every chest opens with the short kick" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:51
+
+**Mechanism:** `Player_ActionHandler_2` (`ovl_player_actor/z_player.c`) uses the
+long chest-opening animation when the item is not `ITEM_NONE`, `gi >= 0`
+and the item can be obtained. The patch makes the test `0 && ...`. This
+code changes the first test, `beq a0,at` (itemId == 0xFF), to `b`, so
+the kick is always used.
+
+**Evidence:** The branch target 0x8083C9A4 is the `else` part
+(`gPlayerAnim_link_normal_box_kick`, `chest->unk_1F4 = -1`). 1 writes, 2 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+player 0x8083c930 -> RAM 0x803952d0: 1081001c beq a0,at,0x8083c9a4 => 1000001c b 0x8083c9a4
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in the player overlay (`ovl_player_actor`). It
+  only works while that overlay is loaded at 0x80388B60 (the
+  `sKaleidoAreaPtr` buffer, set by `Play_Init`; measured on 2026-12-05
+  in the title demo and in Link's house, the same both times). The pause
+  menu uses the same RAM. The D1 checks stop the code from writing into
+  it, and the code applies again when the player overlay comes back.
+  Some of the original words are relocated at load time, so the D1
+  values were read from RAM in a save state, not from the ROM. The N64's
+  instruction cache and emulator recompilers can delay or hide the
+  change.
