@@ -292,3 +292,46 @@ code 0x8005053c -> RAM 0x8005053c: 46103401 sub.s $f16,$f6,$f16 => 00000000 nop
 - `trunc.w.s` drops the fraction. The original rounds with the current
   rounding mode and clamps values over 2^31; neither matters for damage,
   which is a small positive number.
+
+## Items are collected anywhere in the room
+
+**Codes:** `D1012C0A 41F0` + `81012C0A 47C3` + `D1012C1E C248` + `81012C1E C7C3` + `D1012C3A 4248` + `81012C3A 47C3` + `D1012E48 0200` + `81012E48 3C07` + `D1012E4A 2025` + `81012E4A 47C3` + `D1012E4E 8B3D` + `81012E4E 8AF5` + `D1012E50 0220` + `81012E50 AFA7` + `D1012E52 2825` + `81012E52 0010`
+**Patch version:** see "Items are collected anywhere in the room" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** The patch changes two things in `EnItem00_Update`
+(`src/code/z_en_item00.c`): the pickup range check (30 across, -50 to
+50 up and down) becomes 100000, and `Actor_OfferGetItemNearby` (range
+50 / 10) becomes `Actor_OfferGetItem(..., 100000.0f, 100000.0f)`. This
+code changes the three `lui` constants of the range check to about
+99840 (`0x47C3`, `0xC7C3`), and changes the call to
+`jal Actor_OfferGetItem` with `lui a3,0x47C3` (xz range) and
+`sw a3,16(sp)` (y range).
+
+**Evidence:** The two `move` instructions that set `a0` and `a1` before the call
+are replaced. `Actor_HasParent`, called just before, is a leaf function
+that doesn't change `a0` or `a1`, so they still hold the actor and play.
+`EnItem00_Update` doesn't use 16(sp) at that point (it is the argument
+area). 8 writes, 16 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x80012c08 -> RAM 0x80012c08: 3c0141f0 lui at,0x41f0 => 3c0147c3 lui at,0x47c3
+code 0x80012c1c -> RAM 0x80012c1c: 3c01c248 lui at,0xc248 => 3c01c7c3 lui at,0xc7c3
+code 0x80012c38 -> RAM 0x80012c38: 3c014248 lui at,0x4248 => 3c0147c3 lui at,0x47c3
+code 0x80012e48 -> RAM 0x80012e48: 02002025 move a0,s0 => 3c0747c3 lui a3,0x47c3
+code 0x80012e4c -> RAM 0x80012e4c: 0c008b3d jal 0x80022cf4 => 0c008af5 jal 0x80022bd4
+code 0x80012e50 -> RAM 0x80012e50: 02202825 move a1,s1 => afa70010 sw a3,16(sp)
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.

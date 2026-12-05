@@ -1761,6 +1761,7 @@ and it builds.
 
 **Source diff:** `patches/items-are-collected-anywhere.diff`
 **Changes:** built on the Mac. Changes `code` (`z_en_item00.c`).
+**GameShark version:** see "Items are collected anywhere in the room" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:55:53
 
 **Mechanism:** `EnItem00_Update` (`src/code/z_en_item00.c`) gives an
