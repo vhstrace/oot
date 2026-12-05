@@ -722,6 +722,7 @@ value for its glow and rumble. `git apply --check` passes, and it builds.
 
 **Source diff:** `patches/hold-b-to-keep-swinging.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "Hold B to keep swinging the sword" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:17:40
 
 **Mechanism:** `func_8083BB20` in `z_player.c` decides if Link starts a
