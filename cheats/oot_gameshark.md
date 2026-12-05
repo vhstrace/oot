@@ -532,7 +532,8 @@ code 0x8009b640 -> RAM 0x8009b640: 2605002c addiu a1,s0,44 => 26050014 addiu a1,
 
 ## The spin attack charges at once
 
-**Codes:** `D138DFD4 4480` + `8138DFD4 3C01` + `D138DFD6 2000` + `8138DFD6 3F80` + `D138DFDA 0004` + `8138DFDA 0001`
+**Codes (US 1.0):** `D138DFD4 4480` + `8138DFD4 3C01` + `D138DFD6 2000` + `8138DFD6 3F80` + `D138DFDA 0004` + `8138DFDA 0001`
+**Codes for US 1.2 (Rev 2):** `D138E790 4480` + `8138E790 3C01` + `D138E792 2000` + `8138E792 3F80` + `D138E796 0004` + `8138E796 0001`
 **Patch version:** see "The spin attack charges at once" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -551,7 +552,18 @@ player 0x80835634 -> RAM 0x8038dfd4: 44802000 mtc1 zero,$f4 => 3c013f80 lui at,0
 player 0x80835638 -> RAM 0x8038dfd8: 10000004 b 0x8083564c => 10000001 b 0x80835640
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 3 writes, 6 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+player 0x80835640 -> RAM 0x8038e790: 44802000 mtc1 zero,$f4 => 3c013f80 lui at,0x3f80
+player 0x80835644 -> RAM 0x8038e794: 10000004 b 0x80835658 => 10000001 b 0x8083564c
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
@@ -566,6 +578,9 @@ player 0x80835638 -> RAM 0x8038dfd8: 10000004 b 0x8083564c => 10000001 b 0x80835
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+- In US 1.2 the player overlay loads at 0x80389310. This was measured
+  only in the title demo on 2026-12-05 (in 1.0 the title demo and
+  Link's house gave the same address).
 
 ## Link's house door leads to the Chamber of the Sages
 
