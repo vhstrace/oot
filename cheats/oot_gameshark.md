@@ -403,3 +403,35 @@ code 0x800bdef0 -> RAM 0x800bdef0: 00027280 sll t6,v0,0xa => 00027280 sll t6,v0,
 - Long: 23 writes, 46 lines.
 - Fanfares (item jingles) are music players too, so they are silent, the
   same as the patch.
+
+## Music and sound effects play 2 whole tones higher
+
+**Codes:** `81127E90 3FA1`
+**Patch version:** see "Music and sound effects play 2 whole tones higher" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** The patch multiplies each note's frequency by 1.2599 in
+`Audio_ProcessNotes` (`src/audio/internal/playback.c`), right after
+`sampleStateAttrs.frequency *= gAudioCtx.audioBufferParameters.resampleRate;`.
+`resampleRate` is a variable in `gAudioCtx`, only set once
+(`32000.0f / samplingFrequency`, which is 1.0) in
+`src/audio/internal/heap.c`, and only read here. This code writes the
+upper halfword of `resampleRate` as 0x3FA1, which makes it 1.2578125
+(3.97 semitones up).
+
+**Evidence:** `gAudioCtx` is 0x80125630 (map). `audioBufferParameters` is at
+0x2848 and `resampleRate` at 0x18 in it (`include/audio.h`), so the
+address is 0x80127E90. Read in RAM (save state): 0x3F800000 (1.0). 1 write, 1 line. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+data RAM 0x80127e90 (gAudioCtx 0x80125630 + 0x2848 + 0x18, audioBufferParameters.resampleRate): 0x3F800000 (1.0) => 0x3FA10000 (1.2578125)
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- No D1 check is needed: this is a fixed variable, not code.
+- The GameShark writes it again after the audio heap resets it.

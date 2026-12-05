@@ -2024,6 +2024,7 @@ apply --check` passes, and it builds.
 **Source diff:** `cheats/patches/sound-plays-4-semitones-higher.diff`
 **Changes:** built on the Mac. Changes `code` (the audio driver part,
 `src/audio/internal/playback.c`).
+**GameShark version:** see "Music and sound effects play 2 whole tones higher" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 01:04:03
 
 **Mechanism:** Each audio update, `Audio_ProcessNotes`
