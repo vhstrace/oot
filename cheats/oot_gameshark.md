@@ -271,7 +271,8 @@ code 0x80091298 -> RAM 0x80091298: 3419fff1 li t9,0xfff1 => 34190000 li t9,0x0
 
 ## The low health alarm is silent
 
-**Codes:** `D1065A9C 1040` + `81065A9C 1000`
+**Codes (US 1.0):** `D1065A9C 1040` + `81065A9C 1000`
+**Codes for US 1.2 (Rev 2):** `D106615C 1040` + `8106615C 1000`
 **Patch version:** see "The low health alarm is silent" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -289,7 +290,17 @@ call. 1 writes, 2 lines with checks. Original and new words (VRAM from
 code 0x80065a9c -> RAM 0x80065a9c: 10400014 beqz v0,0x80065af0 => 10000014 b 0x80065af0
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 1 writes, 2 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+code 0x8006615c -> RAM 0x8006615c: 10400014 beqz v0,0x800661b0 => 10000014 b 0x800661b0
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
