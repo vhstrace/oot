@@ -179,7 +179,8 @@ code 0x800a1d38 -> RAM 0x800a1d38: aca2000c sw v0,12(a1) => a44d0010 sh t5,16(v0
 
 ## The game runs up to 3 times as fast
 
-**Codes:** `D10A1650 858D` + `810A1650 240D` + `D10A1652 0110` + `810A1652 0001`
+**Codes (US 1.0):** `D10A1650 858D` + `810A1650 240D` + `D10A1652 0110` + `810A1652 0001`
+**Codes for US 1.2 (Rev 2):** `D10A1D30 858D` + `810A1D30 240D` + `D10A1D32 0110` + `810A1D32 0001`
 **Patch version:** see "The game runs up to 3 times as fast" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:49
 
@@ -195,7 +196,20 @@ changed, the same as the patch. 2 writes, 4 lines with checks. Original and new 
 code 0x800a1650 -> RAM 0x800a1650: 858d0110 lh t5,272(t4) => 240d0001 li t5,1
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** In 1.2, `Graph_TaskSet00` also stores `xScale` and
+`yScale` (`#if OOT_VERSION >= PAL_1_0`), so the code around the store is
+in a different order: `sb zero,16(v0)` is at 0x800A1D1C, `lh t5,272(t4)`
+at 0x800A1D30, `sb t5,17(v0)` at 0x800A1D34 and `sw v0,12(a1)` at
+0x800A1D38. The instructions between them don't change `a1` or `v0`. 2
+writes, 4 lines with checks. From the matching 1.2 build
+(`VERSION=ntsc-1.2 REGION=US`):
+
+```
+code 0x800a1d30 -> RAM 0x800a1d30: 858d0110 lh t5,272(t4) => 240d0001 li t5,1
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
