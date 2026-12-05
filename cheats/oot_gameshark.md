@@ -924,7 +924,8 @@ player 0x8084b17c -> RAM 0x803a42cc: a60200b6 sh v0,182(s0) => a60f00b6 sh t7,18
 
 ## Every chest opens with the short kick
 
-**Codes:** `D13952D0 1081` + `813952D0 1000`
+**Codes (US 1.0):** `D13952D0 1081` + `813952D0 1000`
+**Codes for US 1.2 (Rev 2):** `D1395ABC 1081` + `81395ABC 1000`
 **Patch version:** see "Every chest opens with the short kick" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:51
 
@@ -942,7 +943,17 @@ the kick is always used.
 player 0x8083c930 -> RAM 0x803952d0: 1081001c beq a0,at,0x8083c9a4 => 1000001c b 0x8083c9a4
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 1 writes, 2 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+player 0x8083c96c -> RAM 0x80395abc: 1081001c beq a0,at,0x8083c9e0 => 1000001c b 0x8083c9e0
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
@@ -957,3 +968,6 @@ player 0x8083c930 -> RAM 0x803952d0: 1081001c beq a0,at,0x8083c9a4 => 1000001c b
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+- In US 1.2 the player overlay loads at 0x80389310. This was measured
+  only in the title demo on 2026-12-05 (in 1.0 the title demo and
+  Link's house gave the same address).
