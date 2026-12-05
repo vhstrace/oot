@@ -1,7 +1,10 @@
-# The Legend of Zelda: Ocarina of Time (US NTSC 1.0) GameShark codes
+# The Legend of Zelda: Ocarina of Time (US) GameShark codes
 
 GameShark codes only. Patches (BPS, from C source diffs) are in
-`oot_patches.md`. Addresses come from `oot-ntsc-1.0.map` and the C
+`oot_patches.md`. Each entry has codes for US 1.0 (**Codes (US 1.0):**)
+and, where checked, US 1.2 (Rev 2) (**Codes for US 1.2 (Rev 2):**).
+The codes are different for each version. Addresses come from the
+matching builds' maps (`oot-ntsc-1.0.map`, `oot-ntsc-1.2.map`) and the C
 headers. See `.claude/CLAUDE.md` for the rules. Newest entry last.
 
 ## Link runs twice as fast
