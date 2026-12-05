@@ -457,58 +457,6 @@ data RAM 0x801da2ba (PlayState 0x801c84a0 + 0x11E1A, nextEntranceIndex): 0x0211 
 - Like the patch, the Chamber of the Sages may play a cutscene or have
   no exit, depending on the story.
 
-## Hold B to keep swinging the sword
-
-**Codes:** `D13925B0 8F18` + `813925B0 8F19` + `D13925B4 1700` + `813925B4 8F09` + `D13925B6 000C` + `813925B6 9E78` + `D13925B8 0000` + `813925B8 0329` + `D13925BA 0000` + `813925BA C825` + `D13925BC 9099` + `813925BC 1720` + `D13925BE 0002` + `813925BE 000A` + `D13925C0 2401` + `813925C0 9089` + `D13925C4 3C08` + `813925C4 2401` + `D13925C6 803B` + `813925C6 0002` + `D13925C8 5321` + `813925C8 5121` + `D13925D0 8D08` + `813925D0 8F08`
-**Patch version:** see "Hold B to keep swinging the sword" in `oot_patches.md`
-**Recorded:** 2026-12-05 02:52:50
-
-**Mechanism:** `func_8083BB20` (`ovl_player_actor/z_player.c`) returns 1 (swing)
-when `sUseHeldItem` is set. The patch adds
-`|| sHeldItemButtonIsHeldDown`. This code loads both flags (they are
-next to each other, at 0x808514D4 and 0x808514D8 in VRAM), ORs them,
-and branches on the result. To make room, the base of the
-`sControlInput` load uses `t8` (same high half) instead of its own
-`lui t0`.
-
-**Evidence:** `sHeldItemButtonIsHeldDown` is static (not in the map); it was found
-from `sHeldItemButtonIsHeldDown = sUseHeldItem;`, the only code that
-loads 5332 and stores 5336. In RAM the `lui` high half is 0x803B and the
-low halves 0x9E74 / 0x9E78 / 0xF0D4 (relocated), which this code
-uses. 12 writes, 24 lines with checks. Original and new words (VRAM from
-`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
-
-```
- note: 0x80839c10 differs in RAM (8f189e74) from ROM (8f1814d4), relocated; using RAM
-player 0x80839c10 -> RAM 0x803925b0: 8f189e74 lw t8,-24972(t8) => 8f199e74 lw t9,-24972(t8)
-player 0x80839c14 -> RAM 0x803925b4: 1700000c bnez t8,0x80839c48 => 8f099e78 lw t1,-24968(t8)
-player 0x80839c18 -> RAM 0x803925b8: 00000000 nop => 0329c825 or t9,t9,t1
-player 0x80839c1c -> RAM 0x803925bc: 90990002 lbu t9,2(a0) => 1720000a bnez t9,0x80839c48
-player 0x80839c20 -> RAM 0x803925c0: 24010002 li at,2 => 90890002 lbu t1,2(a0)
- note: 0x80839c24 differs in RAM (3c08803b) from ROM (3c088085), relocated; using RAM
-player 0x80839c24 -> RAM 0x803925c4: 3c08803b lui t0,0x803b => 24010002 li at,2
-player 0x80839c28 -> RAM 0x803925c8: 5321000a beql t9,at,0x80839c54 => 5121000a beql t1,at,0x80839c54
-player 0x80839c2c -> RAM 0x803925cc: 00001025 move v0,zero => 00001025 move v0,zero
- note: 0x80839c30 differs in RAM (8d08f0d4) from ROM (8d086734), relocated; using RAM
-player 0x80839c30 -> RAM 0x803925d0: 8d08f0d4 lw t0,-3884(t0) => 8f08f0d4 lw t0,-3884(t8)
-```
-
-**Revisions:** US NTSC 1.0 only. Others not checked.
-
-**Caveats:**
-
-- Not tested.
-- Changes instructions in the player overlay (`ovl_player_actor`). It
-  only works while that overlay is loaded at 0x80388B60 (the
-  `sKaleidoAreaPtr` buffer, set by `Play_Init`; measured on 2026-12-05
-  in the title demo and in Link's house, the same both times). The pause
-  menu uses the same RAM. The D1 checks stop the code from writing into
-  it, and the code applies again when the player overlay comes back.
-  Some of the original words are relocated at load time, so the D1
-  values were read from RAM in a save state, not from the ROM. The N64's
-  instruction cache and emulator recompilers can delay or hide the
-  change.
-
 ## Every arrow is a fire arrow
 
 **Codes:** `D138AEFE 000B` + `8138AEFE 0009` + `D138AF26 0002` + `8138AF26 0003`
