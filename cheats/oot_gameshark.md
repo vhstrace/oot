@@ -423,7 +423,8 @@ data RAM 0x80128760 (gAudioCtx 0x80125F00 + 0x2848 + 0x18, audioBufferParameters
 
 ## The sword hits enemies across most of the screen
 
-**Codes:** `D107B4FE 4496` + `8107B4FE 46EA`
+**Codes (US 1.0):** `D107B4FE 4496` + `8107B4FE 46EA`
+**Codes for US 1.2 (Rev 2):** `D107BB8E 4496` + `8107BB8E 46EA`
 **Patch version:** see "The sword hits enemies across most of the screen" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -440,7 +441,17 @@ fixed address, not the player overlay. 1 writes, 2 lines with checks. Original a
 code 0x8007b4fc -> RAM 0x8007b4fc: 3c014496 lui at,0x4496 => 3c0146ea lui at,0x46ea
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 1 writes, 2 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+code 0x8007bb8c -> RAM 0x8007bb8c: 3c014496 lui at,0x4496 => 3c0146ea lui at,0x46ea
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
