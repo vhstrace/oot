@@ -6,7 +6,8 @@ headers. See `.claude/CLAUDE.md` for the rules. Newest entry last.
 
 ## Link runs twice as fast
 
-**Codes:** `D1394A8A 42C8` + `81394A8A 4248` + `D139EB8E 42C8` + `8139EB8E 4248` + `D139EBC2 42C8` + `8139EBC2 4248` + `D139EEDE 42C8` + `8139EEDE 4248` + `D13ABAA4 3E0F` + `813ABAA4 3E8F`
+**Codes (US 1.0):** `D1394A8A 42C8` + `81394A8A 4248` + `D139EB8E 42C8` + `8139EB8E 4248` + `D139EBC2 42C8` + `8139EBC2 4248` + `D139EEDE 42C8` + `8139EEDE 4248` + `D13ABAA4 3E0F` + `813ABAA4 3E8F`
+**Codes for US 1.2 (Rev 2):** `D1395276 42C8` + `81395276 4248` + `D139F3C2 42C8` + `8139F3C2 4248` + `D139F3F6 42C8` + `8139F3F6 4248` + `D139F712 42C8` + `8139F712 4248` + `D13AC324 3E0F` + `813AC324 3E8F`
 **Patch version:** see "Link runs twice as fast" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:44
 
@@ -34,7 +35,23 @@ player 0x8084653c -> RAM 0x8039eedc: 3c0142c8 lui at,0x42c8 => 3c014248 lui at,0
 player 0x80853104 -> RAM 0x803abaa4: 3e0f5c29 .word 0x3e0f5c29 => 3e8f5c29 .word 0x3e8f5c29
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. The 0.14f constant is at 0x808531D4 in
+1.2 (read by the same `lwc1 $f6` in
+`Player_CalcSpeedAndYawFromControlStick`). 5 writes, 10 lines with
+checks. From the matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+player 0x8083c124 -> RAM 0x80395274: 3c0142c8 lui at,0x42c8 => 3c014248 lui at,0x4248
+player 0x80846270 -> RAM 0x8039f3c0: 3c0142c8 lui at,0x42c8 => 3c014248 lui at,0x4248
+player 0x808462a4 -> RAM 0x8039f3f4: 3c0142c8 lui at,0x42c8 => 3c014248 lui at,0x4248
+player 0x808465c0 -> RAM 0x8039f710: 3c0142c8 lui at,0x42c8 => 3c014248 lui at,0x4248
+player 0x808531d4 -> RAM 0x803ac324: 3e0f5c29 .word 0x3e0f5c29 => 3e8f5c29 .word 0x3e8f5c29
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
@@ -49,6 +66,9 @@ player 0x80853104 -> RAM 0x803abaa4: 3e0f5c29 .word 0x3e0f5c29 => 3e8f5c29 .word
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+- In US 1.2 the player overlay loads at 0x80389310. This was measured
+  only in the title demo on 2026-12-05 (in 1.0 the title demo and
+  Link's house gave the same address).
 
 ## The game runs at half speed
 
