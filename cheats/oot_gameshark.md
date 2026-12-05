@@ -335,3 +335,71 @@ code 0x80012e50 -> RAM 0x80012e50: 02202825 move a1,s1 => afa70010 sw a3,16(sp)
   instructions for a short time. Emulators with a recompiler (dynarec)
   may not see the change; if the code does nothing, try an interpreter
   core.
+
+## No music
+
+**Codes:** `D10BDEA8 8C82` + `810BDEA8 8C99` + `D10BDEB0 C44A` + `810BDEB0 C72A` + `D10BDEB4 8C58` + `810BDEB4 8F38` + `D10BDEC2 0008` + `810BDEC2 0005` + `D10BDEC4 0000` + `810BDEC4 908B` + `D10BDEC6 0000` + `810BDEC6 0003` + `D10BDEC8 908B` + `810BDEC8 316C` + `D10BDECA 0003` + `810BDECA 0020` + `D10BDECC 316C` + `810BDECC 1180` + `D10BDECE 0020` + `810BDECE 0002` + `D10BDED0 1180` + `810BDED0 C730` + `D10BDED2 0004` + `810BDED2 0028` + `D10BDED4 0000` + `810BDED4 4600` + `D10BDED6 0000` + `810BDED6 8002` + `D10BDED8 C450` + `810BDED8 832D` + `D10BDEDA 0028` + `810BDEDA 0007` + `D10BDEDC 4600` + `810BDEDC 39AD` + `D10BDEDE 8002` + `810BDEDE 0002` + `D10BDEE0 0000` + `810BDEE0 55A0` + `D10BDEE2 0000` + `810BDEE2 0001` + `D10BDEE6 0482` + `810BDEE6 0001` + `D10BDEE8 8C82` + `810BDEE8 4600` + `D10BDEEA 0000` + `810BDEEA 0482`
+**Patch version:** see "No music" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** The patch sets the channel volume to 0 in
+`Audio_SequenceChannelProcessSound` (`src/audio/internal/effects.c`)
+when the channel's sequence player is not `SEQ_PLAYER_SFX` (2). This
+code rewrites the volume part of that function. It keeps the sequence
+player pointer in `t9` instead of `v0`, so `v0` still holds the
+channel's first word from the start of the function and the reload
+`lw v0,0(a0)` is not needed. That gives room for:
+
+```
+lb    t5,7(t9)        ; seqPlayer->playerIdx
+xori  t5,t5,2
+bnezl t5,next
+sub.s f0,f0,f0        ; channelVolume = 0 (not the SFX player)
+next: mul.s f18,f0,f0 ; appliedVolume = channelVolume^2
+```
+
+**Evidence:** `gAudioCtx.seqPlayers` is at 0x80128B60 (`gAudioCtx` 0x80125630 +
+0x3530); in RAM (save state) the `playerIdx` byte of player 0 reads 0 and
+that of player 2 reads 2, as expected. `playerIdx` is at 0x007 and `appliedFadeVolume` at
+0x030 of `SequencePlayer` (`include/audio.h`). The only branches into
+the range are the two rewritten ones. A shorter version that writes 0
+to each player's `fadeVolumeScale` and `appliedFadeVolume` was not
+used: when the game changes a player's volume, the channels recompute
+once with the new value, and music could stay on after that. 23 writes, 46 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x800bdea8 -> RAM 0x800bdea8: 8c82004c lw v0,76(a0) => 8c99004c lw t9,76(a0)
+code 0x800bdeb0 -> RAM 0x800bdeb0: c44a0030 lwc1 $f10,48(v0) => c72a0030 lwc1 $f10,48(t9)
+code 0x800bdeb4 -> RAM 0x800bdeb4: 8c580000 lw t8,0(v0) => 8f380000 lw t8,0(t9)
+code 0x800bdeb8 -> RAM 0x800bdeb8: 00185080 sll t2,t8,0x2 => 00185080 sll t2,t8,0x2
+code 0x800bdebc -> RAM 0x800bdebc: 460a4002 mul.s $f0,$f8,$f10 => 460a4002 mul.s $f0,$f8,$f10
+code 0x800bdec0 -> RAM 0x800bdec0: 05410008 bgez t2,0x800bdee4 => 05410005 bgez t2,0x800bded8
+code 0x800bdec4 -> RAM 0x800bdec4: 00000000 nop => 908b0003 lbu t3,3(a0)
+code 0x800bdec8 -> RAM 0x800bdec8: 908b0003 lbu t3,3(a0) => 316c0020 andi t4,t3,0x20
+code 0x800bdecc -> RAM 0x800bdecc: 316c0020 andi t4,t3,0x20 => 11800002 beqz t4,0x800bded8
+code 0x800bded0 -> RAM 0x800bded0: 11800004 beqz t4,0x800bdee4 => c7300028 lwc1 $f16,40(t9)
+code 0x800bded4 -> RAM 0x800bded4: 00000000 nop => 46008002 mul.s $f0,$f16,$f0
+code 0x800bded8 -> RAM 0x800bded8: c4500028 lwc1 $f16,40(v0) => 832d0007 lb t5,7(t9)
+code 0x800bdedc -> RAM 0x800bdedc: 46008002 mul.s $f0,$f16,$f0 => 39ad0002 xori t5,t5,0x2
+code 0x800bdee0 -> RAM 0x800bdee0: 00000000 nop => 55a00001 bnezl t5,0x800bdee8
+code 0x800bdee4 -> RAM 0x800bdee4: 46000482 mul.s $f18,$f0,$f0 => 46000001 sub.s $f0,$f0,$f0
+code 0x800bdee8 -> RAM 0x800bdee8: 8c820000 lw v0,0(a0) => 46000482 mul.s $f18,$f0,$f0
+code 0x800bdeec -> RAM 0x800bdeec: e4920034 swc1 $f18,52(a0) => e4920034 swc1 $f18,52(a0)
+code 0x800bdef0 -> RAM 0x800bdef0: 00027280 sll t6,v0,0xa => 00027280 sll t6,v0,0xa
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.
+- Long: 23 writes, 46 lines.
+- Fanfares (item jingles) are music players too, so they are silent, the
+  same as the patch.
