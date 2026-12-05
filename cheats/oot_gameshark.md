@@ -722,3 +722,47 @@ player 0x80839c30 -> RAM 0x803925d0: 8d08f0d4 lw t0,-3884(t0) => 8f08f0d4 lw t0,
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+
+## Every arrow is a fire arrow
+
+**Codes:** `D138AEFE 000B` + `8138AEFE 0009` + `D138AF26 0002` + `8138AF26 0003`
+**Patch version:** see "Every arrow is a fire arrow" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** In `func_8083442C` (`ovl_player_actor/z_player.c`), a magic
+arrow (type 3 to 5) asks for magic, and if there isn't enough it becomes
+`ARROW_NORMAL` (`li t2,2` / `sw t2,80(sp)`). The patch then turns
+`ARROW_NORMAL` and `ARROW_NORMAL_HORSE` into `ARROW_FIRE`. This code
+sends the plain and horse arrows (type below 3) to that same
+`sw t2,80(sp)`, and changes the `li t2,2` to `li t2,3`. The result is
+the same as the patch: plain arrows become fire arrows with no magic
+cost, and a magic arrow without enough magic becomes a fire arrow.
+
+**Evidence:** `arrowType` is at 80(sp). The `bltz v0` (type - 3 < 0) at
+0x8083255C now targets 0x80832584 (the `li t2` in the delay slot of the
+`Magic_RequestChange` result branch). Deku seeds (type 9) are not
+changed. 2 writes, 4 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+player 0x8083255c -> RAM 0x8038aefc: 0440000b bltz v0,0x8083258c => 04400009 bltz v0,0x80832584
+player 0x80832584 -> RAM 0x8038af24: 240a0002 li t2,2 => 240a0003 li t2,3
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in the player overlay (`ovl_player_actor`). It
+  only works while that overlay is loaded at 0x80388B60 (the
+  `sKaleidoAreaPtr` buffer, set by `Play_Init`; measured on 2026-12-05
+  in the title demo and in Link's house, the same both times). The pause
+  menu uses the same RAM. The D1 checks stop the code from writing into
+  it, and the code applies again when the player overlay comes back.
+  Some of the original words are relocated at load time, so the D1
+  values were read from RAM in a save state, not from the ROM. The N64's
+  instruction cache and emulator recompilers can delay or hide the
+  change.
+- Changes the same instructions as "Every arrow is an ice arrow". Use
+  only one.

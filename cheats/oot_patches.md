@@ -1099,6 +1099,7 @@ becomes an ice arrow with no magic cost. `EnArrow_Init` also gives it the
 
 **Source diff:** `patches/every-arrow-is-fire.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "Every arrow is a fire arrow" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:33:52
 
 **Mechanism:** `func_8083442C` (`z_player.c`) spawns the arrow when
