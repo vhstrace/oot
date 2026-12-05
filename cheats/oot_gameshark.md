@@ -596,3 +596,40 @@ code 0x8009af50 -> RAM 0x8009af50: 2605002c addiu a1,s0,44 => 26050014 addiu a1,
 - Long: 35 writes, 70 lines.
 - Changes the same function as "Frame advance on controller 1". Use only
   one.
+
+## The spin attack charges at once
+
+**Codes:** `D138DFD4 4480` + `8138DFD4 3C01` + `D138DFD6 2000` + `8138DFD6 3F80` + `D138DFDA 0004` + `8138DFDA 0001`
+**Patch version:** see "The spin attack charges at once" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** `func_80837530` (`ovl_player_actor/z_player.c`) sets
+`this->unk_858 = 0.0f` (the charge) when a spin attack starts charging.
+The patch sets 1.0f. In the compiled code that path is
+`mtc1 zero,f4` / `b` / `swc1 f4,2120(s0)`. This code changes it to
+`lui at,0x3F80` and moves the branch to the other path's
+`mtc1 at,f6` / `swc1 f6,2120(s0)`, so 1.0f is stored.
+
+**Evidence:** `unk_858` is at 0x848 (2120) in `Player`. 3 writes, 6 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+player 0x80835634 -> RAM 0x8038dfd4: 44802000 mtc1 zero,$f4 => 3c013f80 lui at,0x3f80
+player 0x80835638 -> RAM 0x8038dfd8: 10000004 b 0x8083564c => 10000001 b 0x80835640
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in the player overlay (`ovl_player_actor`). It
+  only works while that overlay is loaded at 0x80388B60 (the
+  `sKaleidoAreaPtr` buffer, set by `Play_Init`; measured on 2026-12-05
+  in the title demo and in Link's house, the same both times). The pause
+  menu uses the same RAM. The D1 checks stop the code from writing into
+  it, and the code applies again when the player overlay comes back.
+  Some of the original words are relocated at load time, so the D1
+  values were read from RAM in a save state, not from the ROM. The N64's
+  instruction cache and emulator recompilers can delay or hide the
+  change.

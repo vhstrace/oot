@@ -691,6 +691,7 @@ since the u8 can't wrap. `git apply --check` passes, and it builds.
 
 **Source diff:** `patches/spin-attack-charges-at-once.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "The spin attack charges at once" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:16:47
 
 **Mechanism:** `this->unk_858` is the spin attack charge (0.0 to 1.0).
