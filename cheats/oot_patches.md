@@ -651,6 +651,7 @@ passes, and it builds.
 
 **Source diff:** `patches/every-enemy-dies-in-one-hit.diff`
 **Changes:** built on the Mac. Changes `code` (`z_collision_check.c`).
+**GameShark version:** see "Every enemy dies in one hit" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:15:55
 
 Tags: `demo-ready` `curated`
