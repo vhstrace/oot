@@ -744,7 +744,8 @@ player 0x80832594 -> RAM 0x8038b6e4: 240a0002 li t2,2 => 240a0004 li t2,4
 
 ## Link walks through walls
 
-**Codes:** `D139E6CA 0026` + `8139E6CA 001F` + `D139E71E 0039` + `8139E71E 0038` + `D139E74E 003C` + `8139E74E 003E` + `D139E75E 0002` + `8139E75E FFFA`
+**Codes (US 1.0):** `D139E6CA 0026` + `8139E6CA 001F` + `D139E71E 0039` + `8139E71E 0038` + `D139E74E 003C` + `8139E74E 003E` + `D139E75E 0002` + `8139E75E FFFA`
+**Codes for US 1.2 (Rev 2):** `D139EEFE 0026` + `8139EEFE 001F` + `D139EF52 0039` + `8139EF52 0038` + `D139EF82 003C` + `8139EF82 003E` + `D139EF92 0002` + `8139EF92 FFFA`
 **Patch version:** see "Link walks through walls" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -774,7 +775,20 @@ player 0x80845dac -> RAM 0x8039e74c: 2402003c li v0,60 => 2402003e li v0,62
 player 0x80845dbc -> RAM 0x8039e75c: 10000002 b 0x80845dc8 => 1000fffa b 0x80845da8
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 4 writes, 8 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+player 0x80845dac -> RAM 0x8039eefc: 13200026 beqz t9,0x80845e48 => 1320001f beqz t9,0x80845e2c
+player 0x80845e00 -> RAM 0x8039ef50: 24020039 li v0,57 => 24020038 li v0,56
+player 0x80845e30 -> RAM 0x8039ef80: 2402003c li v0,60 => 2402003e li v0,62
+player 0x80845e40 -> RAM 0x8039ef90: 10000002 b 0x80845e4c => 1000fffa b 0x80845e2c
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
@@ -795,6 +809,9 @@ player 0x80845dbc -> RAM 0x8039e75c: 10000002 b 0x80845dc8 => 1000fffa b 0x80845
 - Unlike the patch, the ceiling is also checked while Link walks
   through a door (`Player_Action_80845EF8`) and in
   `Player_Action_80845CA4`. Before, those two actions skipped it.
+- In US 1.2 the player overlay loads at 0x80389310. This was measured
+  only in the title demo on 2026-12-05 (in 1.0 the title demo and
+  Link's house gave the same address).
 
 ## All floors are slippery like ice
 
