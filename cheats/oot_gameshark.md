@@ -465,7 +465,8 @@ code 0x8007bb8c -> RAM 0x8007bb8c: 3c014496 lui at,0x4496 => 3c0146ea lui at,0x4
 
 ## Frame advance on controller 1 (L pauses, R steps one frame)
 
-**Codes:** `D1079166 0000` + `81079166 000C` + `D107916A 0010` + `8107916A 0020` + `D107916C 546F` + `8107916C 51E0` + `D107917C 3319` + `8107917C 3039` + `D10791A8 3049` + `810791A8 3029` + `D109AF52 002C` + `8109AF52 0014`
+**Codes (US 1.0):** `D1079166 0000` + `81079166 000C` + `D107916A 0010` + `8107916A 0020` + `D107916C 546F` + `8107916C 51E0` + `D107917C 3319` + `8107917C 3039` + `D10791A8 3049` + `810791A8 3029` + `D109AF52 002C` + `8109AF52 0014`
+**Codes for US 1.2 (Rev 2):** `D10797F6 0000` + `810797F6 000C` + `D10797FA 0010` + `810797FA 0020` + `D10797FC 546F` + `810797FC 51E0` + `D107980C 3319` + `8107980C 3039` + `D1079838 3049` + `81079838 3029` + `D109B642 002C` + `8109B642 0014`
 **Patch version:** see "Frame advance on controller 1 (L pauses, R steps one frame)" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -497,7 +498,22 @@ code 0x800791a8 -> RAM 0x800791a8: 30492000 andi t1,v0,0x2000 => 30292000 andi t
 code 0x8009af50 -> RAM 0x8009af50: 2605002c addiu a1,s0,44 => 26050014 addiu a1,s0,20
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 6 writes, 12 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+code 0x800797f4 -> RAM 0x800797f4: 94ae0000 lhu t6,0(a1) => 94ae000c lhu t6,12(a1)
+code 0x800797f8 -> RAM 0x800797f8: 31cf0010 andi t7,t6,0x10 => 31cf0020 andi t7,t6,0x20
+code 0x800797fc -> RAM 0x800797fc: 546f000a bnel v1,t7,0x80079828 => 51e0000a beqzl t7,0x80079828
+code 0x8007980c -> RAM 0x8007980c: 33190400 andi t9,t8,0x400 => 30390400 andi t9,at,0x400
+code 0x80079838 -> RAM 0x80079838: 30492000 andi t1,v0,0x2000 => 30292000 andi t1,at,0x2000
+code 0x8009b640 -> RAM 0x8009b640: 2605002c addiu a1,s0,44 => 26050014 addiu a1,s0,20
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
