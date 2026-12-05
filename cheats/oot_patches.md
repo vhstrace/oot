@@ -358,6 +358,7 @@ scene stays on screen. `git apply --check` passes, and it builds.
 **Source diff:** `cheats/patches/time-moves-only-while-input-held.diff`
 **Changes:** built on the Mac. Changes `code` (`z_frame_advance.c`,
 `z_play.c`).
+**GameShark version:** see "Time moves only while a button or the stick is pressed" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:05:21
 
 **Mechanism:** This is the OoT version of the ALTTP cheat "Time moves
