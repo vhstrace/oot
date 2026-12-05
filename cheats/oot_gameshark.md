@@ -848,3 +848,37 @@ player 0x80845e08 -> RAM 0x8039e7a8: c7a200ac lwc1 $f2,172(sp) => a6190088 sh t9
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+
+## All floors are slippery like ice
+
+**Codes:** `D139FE48 5521` + `8139FE48 5529`
+**Patch version:** see "All floors are slippery like ice" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** `Player_UpdateCommon` (`ovl_player_actor/z_player.c`) checks
+`sFloorType == FLOOR_TYPE_5` (`li at,5` / `bnel t1,at`). The patch
+makes the check always true. This code changes `bnel t1,at` to
+`bnel t1,t1`, which never branches.
+
+**Evidence:** The load of `sFloorType` (relocated) is not changed. 1 writes, 2 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+player 0x808474a8 -> RAM 0x8039fe48: 55210006 bnel t1,at,0x808474c4 => 55290006 bnel t1,t1,0x808474c4
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in the player overlay (`ovl_player_actor`). It
+  only works while that overlay is loaded at 0x80388B60 (the
+  `sKaleidoAreaPtr` buffer, set by `Play_Init`; measured on 2026-12-05
+  in the title demo and in Link's house, the same both times). The pause
+  menu uses the same RAM. The D1 checks stop the code from writing into
+  it, and the code applies again when the player overlay comes back.
+  Some of the original words are relocated at load time, so the D1
+  values were read from RAM in a save state, not from the ROM. The N64's
+  instruction cache and emulator recompilers can delay or hide the
+  change.

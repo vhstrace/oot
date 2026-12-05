@@ -185,6 +185,7 @@ builds only), but Link keeps gravity. No `#if` checks here.
 
 **Source diff:** `cheats/patches/all-floors-slippery-like-ice.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "All floors are slippery like ice" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:02:03
 
 Tags: `demo-ready` `play-start`
