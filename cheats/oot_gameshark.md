@@ -295,7 +295,7 @@ code 0x8005053c -> RAM 0x8005053c: 46103401 sub.s $f16,$f6,$f16 => 00000000 nop
 
 ## Items are collected anywhere in the room
 
-**Codes:** `D1012C0A 41F0` + `81012C0A 47C3` + `D1012C1E C248` + `81012C1E C7C3` + `D1012C3A 4248` + `81012C3A 47C3` + `D1012E48 0200` + `81012E48 3C07` + `D1012E4A 2025` + `81012E4A 47C3` + `D1012E4E 8B3D` + `81012E4E 8AF5` + `D1012E50 0220` + `81012E50 AFA7` + `D1012E52 2825` + `81012E52 0010`
+**Codes:** `D1012C70 1040` + `81012C70 1400` + `D1012E48 0200` + `81012E48 3C07` + `D1012E4A 2025` + `81012E4A 47C3` + `D1012E4E 8B3D` + `81012E4E 8AF5` + `D1012E50 0220` + `81012E50 AFA7` + `D1012E52 2825` + `81012E52 0010`
 **Patch version:** see "Items are collected anywhere in the room" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -303,22 +303,26 @@ code 0x8005053c -> RAM 0x8005053c: 46103401 sub.s $f16,$f6,$f16 => 00000000 nop
 (`src/code/z_en_item00.c`): the pickup range check (30 across, -50 to
 50 up and down) becomes 100000, and `Actor_OfferGetItemNearby` (range
 50 / 10) becomes `Actor_OfferGetItem(..., 100000.0f, 100000.0f)`. This
-code changes the three `lui` constants of the range check to about
-99840 (`0x47C3`, `0xC7C3`), and changes the call to
-`jal Actor_OfferGetItem` with `lui a3,0x47C3` (xz range) and
-`sw a3,16(sp)` (y range).
+code skips the range check instead of widening it. When an item is out
+of range, the game calls `Actor_HasParent` and returns if there is no
+parent. The `beqz v0` after that call becomes `bnez zero` (never
+taken), so every item goes on as if it were in range. The call is
+changed to `jal Actor_OfferGetItem` with `lui a3,0x47C3` (xz range,
+about 99840) and `sw a3,16(sp)` (y range).
 
-**Evidence:** The two `move` instructions that set `a0` and `a1` before the call
-are replaced. `Actor_HasParent`, called just before, is a leaf function
-that doesn't change `a0` or `a1`, so they still hold the actor and play.
-`EnItem00_Update` doesn't use 16(sp) at that point (it is the argument
-area). 8 writes, 16 lines with checks. Original and new words (VRAM from
-`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+**Evidence:** The delay slot of the changed branch (`lui t6,0x1`) runs on
+both paths, as it did before, and the in-range path branches to the
+instruction right after it. The two `move` instructions that set `a0`
+and `a1` before the offer call are replaced. `Actor_HasParent`, called
+just before, is a leaf function that doesn't change `a0` or `a1`, so
+they still hold the actor and play. `EnItem00_Update` doesn't use
+16(sp) at that point (it is the argument area). 4 writes, 12 lines with
+checks (was 16 lines, with three range constants). Original and new
+words (VRAM from `oot-ntsc-1.0.map` and the ELF; RAM is where the code
+writes):
 
 ```
-code 0x80012c08 -> RAM 0x80012c08: 3c0141f0 lui at,0x41f0 => 3c0147c3 lui at,0x47c3
-code 0x80012c1c -> RAM 0x80012c1c: 3c01c248 lui at,0xc248 => 3c01c7c3 lui at,0xc7c3
-code 0x80012c38 -> RAM 0x80012c38: 3c014248 lui at,0x4248 => 3c0147c3 lui at,0x47c3
+code 0x80012c70 -> RAM 0x80012c70: 104000cc beqz v0,0x80012fa4 => 140000cc bnez zero,0x80012fa4
 code 0x80012e48 -> RAM 0x80012e48: 02002025 move a0,s0 => 3c0747c3 lui a3,0x47c3
 code 0x80012e4c -> RAM 0x80012e4c: 0c008b3d jal 0x80022cf4 => 0c008af5 jal 0x80022bd4
 code 0x80012e50 -> RAM 0x80012e50: 02202825 move a1,s1 => afa70010 sw a3,16(sp)
@@ -804,33 +808,34 @@ player 0x80832584 -> RAM 0x8038af24: 240a0002 li t2,2 => 240a0004 li t2,4
 
 ## Link walks through walls
 
-**Codes:** `D139E71E 0039` + `8139E71E 0038` + `D139E762 003F` + `8139E762 003E` + `D139E766 003F` + `8139E766 003E` + `D139E79C 0C01` + `8139E79C 9619` + `D139E79E 8F2B` + `8139E79E 0088` + `D139E7A4 C7A0` + `8139E7A4 3339` + `D139E7A6 00B0` + `8139E7A6 FFF7` + `D139E7A8 C7A2` + `8139E7A8 A619` + `D139E7AA 00AC` + `8139E7AA 0088`
+**Codes:** `D139E6CA 0026` + `8139E6CA 001F` + `D139E71E 0039` + `8139E71E 0038` + `D139E74E 003C` + `8139E74E 003E` + `D139E75E 0002` + `8139E75E FFFA`
 **Patch version:** see "Link walks through walls" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
 **Mechanism:** `Player_ProcessSceneCollision` (`ovl_player_actor/z_player.c`)
 calls `Actor_UpdateBgCheckInfo` with `flags`. The patch clears
 `UPDBGCHECKINFO_FLAG_0` (the wall check) and `BGCHECKFLAG_WALL` first.
-This code:
+This code sends the two common paths to code that is already there:
+the door-action path, which clears `BGCHECKFLAG_WALL` and
+`BGCHECKFLAG_PLAYER_WALL_INTERACT` and sets `flags`.
 
-- changes the three constants that include flag 0 (`li v0,57` and two
-  `li v0,63`) to 56 and 62;
-- uses the `jal Math_Vec3f_Copy` (it copies to `unusedWorldPos`, which
-  nothing reads) and two float reloads (still in the registers, since
-  there is no call now) for `lhu t9,136(s0)` / `andi t9,t9,0xFFF7` /
-  `sh t9,136(s0)`, which clears `BGCHECKFLAG_WALL` (0x0008).
+- The normal path (`stateFlags1` has neither bit 29 nor 31) and the
+  last `else` (`b` to the end) now branch to that code.
+- Its `li v0,60` becomes `li v0,62` (every flag except the wall check).
+- `li v0,57` (the falling-while-loading path) becomes 56.
 
-**Evidence:** `bgCheckFlags` is at 0x088 in `Actor`. The other flag constants (56
-and 60) don't include flag 0. 9 writes, 18 lines with checks. Original and new words (VRAM from
+**Evidence:** `bgCheckFlags` is at 0x088 in `Actor`. The other constant (56)
+doesn't include flag 0. The delay slot of the `b` is `li v0,63`, which
+the target overwrites with 62. The delay slot of the `beqz` is
+`sll t0,v0,0`, which the target doesn't read. 4 writes, 8 lines with
+checks (was 18 lines). Original and new words (VRAM from
 `oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
 
 ```
+player 0x80845d28 -> RAM 0x8039e6c8: 13200026 beqz t9,0x80845dc4 => 1320001f beqz t9,0x80845da8
 player 0x80845d7c -> RAM 0x8039e71c: 24020039 li v0,57 => 24020038 li v0,56
-player 0x80845dc0 -> RAM 0x8039e760: 2402003f li v0,63 => 2402003e li v0,62
-player 0x80845dc4 -> RAM 0x8039e764: 2402003f li v0,63 => 2402003e li v0,62
-player 0x80845dfc -> RAM 0x8039e79c: 0c018f2b jal 0x80063cac => 96190088 lhu t9,136(s0)
-player 0x80845e04 -> RAM 0x8039e7a4: c7a000b0 lwc1 $f0,176(sp) => 3339fff7 andi t9,t9,0xfff7
-player 0x80845e08 -> RAM 0x8039e7a8: c7a200ac lwc1 $f2,172(sp) => a6190088 sh t9,136(s0)
+player 0x80845dac -> RAM 0x8039e74c: 2402003c li v0,60 => 2402003e li v0,62
+player 0x80845dbc -> RAM 0x8039e75c: 10000002 b 0x80845dc8 => 1000fffa b 0x80845da8
 ```
 
 **Revisions:** US NTSC 1.0 only. Others not checked.
@@ -848,6 +853,12 @@ player 0x80845e08 -> RAM 0x8039e7a8: c7a200ac lwc1 $f2,172(sp) => a6190088 sh t9
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+- Unlike the patch, this also clears `BGCHECKFLAG_PLAYER_WALL_INTERACT`
+  every frame. The player code only sets that bit when
+  `BGCHECKFLAG_WALL` is set, so nothing changes.
+- Unlike the patch, the ceiling is also checked while Link walks
+  through a door (`Player_Action_80845EF8`) and in
+  `Player_Action_80845CA4`. Before, those two actions skipped it.
 
 ## All floors are slippery like ice
 
