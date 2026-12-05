@@ -584,7 +584,8 @@ player 0x80835644 -> RAM 0x8038e794: 10000004 b 0x80835658 => 10000001 b 0x80835
 
 ## Link's house door leads to the Chamber of the Sages
 
-**Codes:** `D11DA2BA 0211` + `811DA2BA 006B`
+**Codes (US 1.0):** `D11DA2BA 0211` + `811DA2BA 006B`
+**Codes for US 1.2 (Rev 2):** `D11DAB7A 0211` + `811DAB7A 006B`
 **Patch version:** see "Link's house door leads to the Chamber of the Sages" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -607,7 +608,18 @@ address is 0x801DA2BA. Link's house exit lists are in
 data RAM 0x801da2ba (PlayState 0x801c84a0 + 0x11E1A, nextEntranceIndex): 0x0211 (ENTR_KOKIRI_FOREST_3) => 0x006B (ENTR_CHAMBER_OF_THE_SAGES_0)
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The game's `PlayState` is at 0x801C8D60 in 1.2
+(found in RAM by `Play_Main` 0x8009D1B8 at +4, in the title demo, scene
+0x51). `nextEntranceIndex` is at +0x11E1A, as in 1.0, and the entrance
+numbers are the same. 1 write, 2 lines. From the matching 1.2 build
+(`VERSION=ntsc-1.2 REGION=US`):
+
+```
+data RAM 0x801dab7a (PlayState 0x801c8d60 + 0x11E1A, nextEntranceIndex): 0x0211 (ENTR_KOKIRI_FOREST_3) => 0x006B (ENTR_CHAMBER_OF_THE_SAGES_0)
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
@@ -618,6 +630,8 @@ data RAM 0x801da2ba (PlayState 0x801c84a0 + 0x11E1A, nextEntranceIndex): 0x0211 
   does nothing, this is the first thing to check.
 - Like the patch, the Chamber of the Sages may play a cutscene or have
   no exit, depending on the story.
+- In US 1.2 the `PlayState` address was measured only in the title
+  demo.
 
 ## Every arrow is a fire arrow
 
