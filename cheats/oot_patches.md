@@ -142,6 +142,7 @@ passes, and it builds.
 
 **Source diff:** `cheats/patches/link-walks-through-walls.diff`
 **Changes:** built on the Mac. Changes the `ovl_player_actor` overlay.
+**GameShark version:** see "Link walks through walls" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:00:54
 
 **Mechanism:** `Player_ProcessSceneCollision`

@@ -801,3 +801,50 @@ player 0x80832584 -> RAM 0x8038af24: 240a0002 li t2,2 => 240a0004 li t2,4
   change.
 - Changes the same instructions as "Every arrow is a fire arrow". Use
   only one.
+
+## Link walks through walls
+
+**Codes:** `D139E71E 0039` + `8139E71E 0038` + `D139E762 003F` + `8139E762 003E` + `D139E766 003F` + `8139E766 003E` + `D139E79C 0C01` + `8139E79C 9619` + `D139E79E 8F2B` + `8139E79E 0088` + `D139E7A4 C7A0` + `8139E7A4 3339` + `D139E7A6 00B0` + `8139E7A6 FFF7` + `D139E7A8 C7A2` + `8139E7A8 A619` + `D139E7AA 00AC` + `8139E7AA 0088`
+**Patch version:** see "Link walks through walls" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** `Player_ProcessSceneCollision` (`ovl_player_actor/z_player.c`)
+calls `Actor_UpdateBgCheckInfo` with `flags`. The patch clears
+`UPDBGCHECKINFO_FLAG_0` (the wall check) and `BGCHECKFLAG_WALL` first.
+This code:
+
+- changes the three constants that include flag 0 (`li v0,57` and two
+  `li v0,63`) to 56 and 62;
+- uses the `jal Math_Vec3f_Copy` (it copies to `unusedWorldPos`, which
+  nothing reads) and two float reloads (still in the registers, since
+  there is no call now) for `lhu t9,136(s0)` / `andi t9,t9,0xFFF7` /
+  `sh t9,136(s0)`, which clears `BGCHECKFLAG_WALL` (0x0008).
+
+**Evidence:** `bgCheckFlags` is at 0x088 in `Actor`. The other flag constants (56
+and 60) don't include flag 0. 9 writes, 18 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+player 0x80845d7c -> RAM 0x8039e71c: 24020039 li v0,57 => 24020038 li v0,56
+player 0x80845dc0 -> RAM 0x8039e760: 2402003f li v0,63 => 2402003e li v0,62
+player 0x80845dc4 -> RAM 0x8039e764: 2402003f li v0,63 => 2402003e li v0,62
+player 0x80845dfc -> RAM 0x8039e79c: 0c018f2b jal 0x80063cac => 96190088 lhu t9,136(s0)
+player 0x80845e04 -> RAM 0x8039e7a4: c7a000b0 lwc1 $f0,176(sp) => 3339fff7 andi t9,t9,0xfff7
+player 0x80845e08 -> RAM 0x8039e7a8: c7a200ac lwc1 $f2,172(sp) => a6190088 sh t9,136(s0)
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in the player overlay (`ovl_player_actor`). It
+  only works while that overlay is loaded at 0x80388B60 (the
+  `sKaleidoAreaPtr` buffer, set by `Play_Init`; measured on 2026-12-05
+  in the title demo and in Link's house, the same both times). The pause
+  menu uses the same RAM. The D1 checks stop the code from writing into
+  it, and the code applies again when the player overlay comes back.
+  Some of the original words are relocated at load time, so the D1
+  values were read from RAM in a save state, not from the ROM. The N64's
+  instruction cache and emulator recompilers can delay or hide the
+  change.
