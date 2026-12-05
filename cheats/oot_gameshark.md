@@ -49,3 +49,41 @@ player 0x80853104 -> RAM 0x803abaa4: 3e0f5c29 .word 0x3e0f5c29 => 3e8f5c29 .word
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+
+## The game runs at half speed
+
+**Codes:** `D10A1644 A040` + `810A1644 ACA2` + `D10A1646 0010` + `810A1646 000C` + `D10A1654 A04D` + `810A1654 000D` + `D10A1656 0011` + `810A1656 6840` + `D10A1658 ACA2` + `810A1658 A44D` + `D10A165A 000C` + `810A165A 0010`
+**Patch version:** see "The game runs at half speed" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:49
+
+**Mechanism:** `Graph_TaskSet00` (`src/code/graph.c`) does
+`cfb->updateRate = R_UPDATE_RATE;`. The patch makes it
+`R_UPDATE_RATE * 2`. The compiled code stores `unk_10 = 0` with
+`sb zero,16(v0)` and `updateRate` with `sb t5,17(v0)`. This code moves
+`sw v0,12(a1)` (`scTask->framebuffer = cfb`) up into the first slot,
+doubles `t5` with `sll t5,t5,1`, and stores `unk_10` and `updateRate`
+together with one `sh t5,16(v0)` (the high byte is 0).
+
+**Evidence:** `Graph_TaskSet00` in `code` (map). `cfb` is in `v0`, the task in
+`a1`, `R_UPDATE_RATE` is `lh t5,272(t4)`. 6 writes, 12 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x800a1644 -> RAM 0x800a1644: a0400010 sb zero,16(v0) => aca2000c sw v0,12(a1)
+code 0x800a1654 -> RAM 0x800a1654: a04d0011 sb t5,17(v0) => 000d6840 sll t5,t5,0x1
+code 0x800a1658 -> RAM 0x800a1658: aca2000c sw v0,12(a1) => a44d0010 sh t5,16(v0)
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.
+- The 1.5x and up-to-3x codes change the same instructions. Use only one
+  of the three.
