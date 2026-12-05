@@ -863,7 +863,8 @@ player 0x8084752c -> RAM 0x803a067c: 55210006 bnel t1,at,0x80847548 => 55290006 
 
 ## Adult Link rides his horse backwards
 
-**Codes:** `D13A3A44 51A0` + `813A3A44 11A0` + `D13A3A46 0003` + `813A3A46 0002` + `D13A3A50 8FA7` + `813A3A50 84E2` + `D13A3A52 004C` + `813A3A52 00B6` + `D13A3A94 84E2` + `813A3A94 384F` + `D13A3A96 00B6` + `813A3A96 8000` + `D13A3A98 A602` + `813A3A98 A60F`
+**Codes (US 1.0):** `D13A3A44 51A0` + `813A3A44 11A0` + `D13A3A46 0003` + `813A3A46 0002` + `D13A3A50 8FA7` + `813A3A50 84E2` + `D13A3A52 004C` + `813A3A52 00B6` + `D13A3A94 84E2` + `813A3A94 384F` + `D13A3A96 00B6` + `813A3A96 8000` + `D13A3A98 A602` + `813A3A98 A60F`
+**Codes for US 1.2 (Rev 2):** `D13A4278 51A0` + `813A4278 11A0` + `D13A427A 0003` + `813A427A 0002` + `D13A4284 8FA7` + `813A4284 84E2` + `D13A4286 004C` + `813A4286 00B6` + `D13A42C8 84E2` + `813A42C8 384F` + `D13A42CA 00B6` + `813A42CA 8000` + `D13A42CC A602` + `813A42CC A60F`
 **Patch version:** see "Adult Link rides his horse backwards" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -889,7 +890,20 @@ player 0x8084b0f4 -> RAM 0x803a3a94: 84e200b6 lh v0,182(a3) => 384f8000 xori t7,
 player 0x8084b0f8 -> RAM 0x803a3a98: a60200b6 sh v0,182(s0) => a60f00b6 sh t7,182(s0)
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. 7 writes, 14 lines with checks. From the
+matching 1.2 build (`VERSION=ntsc-1.2 REGION=US`):
+
+```
+player 0x8084b128 -> RAM 0x803a4278: 51a00003 beqzl t5,0x8084b138 => 11a00002 beqz t5,0x8084b134
+player 0x8084b134 -> RAM 0x803a4284: 8fa7004c lw a3,76(sp) => 84e200b6 lh v0,182(a3)
+player 0x8084b178 -> RAM 0x803a42c8: 84e200b6 lh v0,182(a3) => 384f8000 xori t7,v0,0x8000
+player 0x8084b17c -> RAM 0x803a42cc: a60200b6 sh v0,182(s0) => a60f00b6 sh t7,182(s0)
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
@@ -904,6 +918,9 @@ player 0x8084b0f8 -> RAM 0x803a3a98: a60200b6 sh v0,182(s0) => a60f00b6 sh t7,18
   values were read from RAM in a save state, not from the ROM. The N64's
   instruction cache and emulator recompilers can delay or hide the
   change.
+- In US 1.2 the player overlay loads at 0x80389310. This was measured
+  only in the title demo on 2026-12-05 (in 1.0 the title demo and
+  Link's house gave the same address).
 
 ## Every chest opens with the short kick
 
