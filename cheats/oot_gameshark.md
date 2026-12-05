@@ -314,7 +314,8 @@ code 0x8006615c -> RAM 0x8006615c: 10400014 beqz v0,0x800661b0 => 10000014 b 0x8
 
 ## Items are collected anywhere in the room
 
-**Codes:** `D1012C70 1040` + `81012C70 1400` + `D1012E48 0200` + `81012E48 3C07` + `D1012E4A 2025` + `81012E4A 47C3` + `D1012E4E 8B3D` + `81012E4E 8AF5` + `D1012E50 0220` + `81012E50 AFA7` + `D1012E52 2825` + `81012E52 0010`
+**Codes (US 1.0):** `D1012C70 1040` + `81012C70 1400` + `D1012E48 0200` + `81012E48 3C07` + `D1012E4A 2025` + `81012E4A 47C3` + `D1012E4E 8B3D` + `81012E4E 8AF5` + `D1012E50 0220` + `81012E50 AFA7` + `D1012E52 2825` + `81012E52 0010`
+**Codes for US 1.2 (Rev 2):** `D10132B0 1040` + `810132B0 1400` + `D1013488 0200` + `81013488 3C07` + `D101348A 2025` + `8101348A 47C3` + `D101348E 8CCD` + `8101348E 8C85` + `D1013490 0220` + `81013490 AFA7` + `D1013492 2825` + `81013492 0010`
 **Patch version:** see "Items are collected anywhere in the room" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -347,7 +348,22 @@ code 0x80012e4c -> RAM 0x80012e4c: 0c008b3d jal 0x80022cf4 => 0c008af5 jal 0x800
 code 0x80012e50 -> RAM 0x80012e50: 02202825 move a1,s1 => afa70010 sw a3,16(sp)
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** The function's instructions are the same as in 1.0
+apart from addresses and call targets (both builds' ELF files compared),
+and each original word matches. In 1.2 `Actor_OfferGetItemNearby` is
+0x80023334 and `Actor_OfferGetItem` is 0x80023214 (map). 6 writes, 12
+lines with checks. From the matching 1.2 build (`VERSION=ntsc-1.2
+REGION=US`):
+
+```
+code 0x800132b0 -> RAM 0x800132b0: 104000cc beqz v0,0x800135e4 => 140000cc bnez zero,0x800135e4
+code 0x80013488 -> RAM 0x80013488: 02002025 move a0,s0 => 3c0747c3 lui a3,0x47c3
+code 0x8001348c -> RAM 0x8001348c: 0c008ccd jal 0x80023334 => 0c008c85 jal 0x80023214
+code 0x80013490 -> RAM 0x80013490: 02202825 move a1,s1 => afa70010 sw a3,16(sp)
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
