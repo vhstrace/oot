@@ -156,3 +156,36 @@ code 0x800a1650 -> RAM 0x800a1650: 858d0110 lh t5,272(t4) => 240d0001 li t5,1
   core.
 - The half-speed and 1.5x codes change nearby instructions. Use only one
   of the three.
+
+## A new game starts with the debug save
+
+**Codes:** `D1090C3A 3FF0` + `81090C3A 403B` + `D1090C5A FFF1` + `81090C5A 0000`
+**Patch version:** see "A new game starts with the debug save" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:49
+
+**Mechanism:** `Sram_InitSave` (`src/code/z_sram.c`) calls `Sram_InitNewSave()`
+and then sets `gSaveContext.save.cutsceneIndex = CS_INDEX_1` (0xFFF1).
+This code changes the `jal Sram_InitNewSave` (0x8008FFC0) to
+`jal Sram_InitDebugSave` (0x800900EC), and the `li t9,0xfff1` to
+`li t9,0`, the same as the patch.
+
+**Evidence:** `Sram_InitSave`, `Sram_InitNewSave` and `Sram_InitDebugSave` are in
+`code` (map). Only the low halfword of the `jal` changes. 2 writes, 4 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x80090c38 -> RAM 0x80090c38: 0c023ff0 jal 0x8008ffc0 => 0c02403b jal 0x800900ec
+code 0x80090c58 -> RAM 0x80090c58: 3419fff1 li t9,0xfff1 => 34190000 li t9,0x0
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.

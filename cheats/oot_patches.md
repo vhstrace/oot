@@ -488,6 +488,7 @@ builds.
 
 **Source diff:** `cheats/patches/new-game-starts-with-debug-save.diff`
 **Changes:** built on the Mac. Changes `code` (`src/code/z_sram.c`).
+**GameShark version:** see "A new game starts with the debug save" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:11:13
 
 **Mechanism:** This is the OoT version of the ALTTP cheat "Start a new
