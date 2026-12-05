@@ -267,6 +267,7 @@ that scales motion by it (`Actor_UpdatePos` uses
 
 **Source diff:** `cheats/patches/game-runs-faster.diff`
 **Changes:** built on the Mac. Changes `code` (`src/code/graph.c`).
+**GameShark version:** see "The game runs 1.5 times as fast" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:03:31
 
 Tags: `demo-ready` `play-start` `video-ready`

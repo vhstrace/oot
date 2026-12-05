@@ -87,3 +87,40 @@ code 0x800a1658 -> RAM 0x800a1658: aca2000c sw v0,12(a1) => a44d0010 sh t5,16(v0
   core.
 - The 1.5x and up-to-3x codes change the same instructions. Use only one
   of the three.
+
+## The game runs 1.5 times as fast
+
+**Codes:** `D10A1644 A040` + `810A1644 ACA2` + `D10A1646 0010` + `810A1646 000C` + `D10A1654 A04D` + `810A1654 25AD` + `D10A1656 0011` + `810A1656 FFFF` + `D10A1658 ACA2` + `810A1658 A44D` + `D10A165A 000C` + `810A165A 0010`
+**Patch version:** see "The game runs 1.5 times as fast" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:49
+
+**Mechanism:** Same place as "The game runs at half speed": the patch makes
+`cfb->updateRate = R_UPDATE_RATE - 1;` in `Graph_TaskSet00`. This code
+moves `sw v0,12(a1)` up, uses `addiu t5,t5,-1`, and stores `unk_10` and
+`updateRate` together with one `sh t5,16(v0)`.
+
+**Evidence:** `Graph_TaskSet00` in `code` (map). During play `R_UPDATE_RATE` is 3,
+so pictures are shown every 2 video frames instead of 3. On the title
+screen and menus it is 1, which gives 0; the patch has the same
+behavior there. 6 writes, 12 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x800a1644 -> RAM 0x800a1644: a0400010 sb zero,16(v0) => aca2000c sw v0,12(a1)
+code 0x800a1654 -> RAM 0x800a1654: a04d0011 sb t5,17(v0) => 25adffff addiu t5,t5,-1
+code 0x800a1658 -> RAM 0x800a1658: aca2000c sw v0,12(a1) => a44d0010 sh t5,16(v0)
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.
+- The half-speed and up-to-3x codes change the same instructions. Use
+  only one of the three.
