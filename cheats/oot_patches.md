@@ -1942,7 +1942,6 @@ first pot, and the object is already loaded. No other actor spawns
 **Source diff:** `cheats/patches/no-music.diff`
 **Changes:** built on the Mac. Changes `code` (the audio driver part,
 `src/audio/internal/effects.c`).
-**GameShark version:** see "No music" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 01:02:11
 
 Tags: `demo-ready` `play-start`
