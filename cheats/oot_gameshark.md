@@ -466,3 +466,56 @@ code 0x8007b4fc -> RAM 0x8007b4fc: 3c014496 lui at,0x4496 => 3c0146ea lui at,0x4
   instructions for a short time. Emulators with a recompiler (dynarec)
   may not see the change; if the code does nothing, try an interpreter
   core.
+
+## Frame advance on controller 1 (L pauses, R steps one frame)
+
+**Codes:** `D1079166 0000` + `81079166 000C` + `D107916A 0010` + `8107916A 0020` + `D107916C 546F` + `8107916C 51E0` + `D107917C 3319` + `8107917C 3039` + `D10791A8 3049` + `810791A8 3029` + `D109AF52 002C` + `8109AF52 0014`
+**Patch version:** see "Frame advance on controller 1 (L pauses, R steps one frame)" in `oot_patches.md`
+**Recorded:** 2026-12-05 02:52:50
+
+**Mechanism:** The patch changes `FrameAdvance_Update` (`src/code/z_frame_advance.c`)
+to toggle on a press of L (was R + D-down) and to step with R alone
+(was Z + R), and makes `Play_Update` pass `input[0]` (was `input[1]`)
+when not paused. This code:
+
+- reads `press` (offset 12) instead of `cur` with mask 0x20 (L), and
+  changes `bnel v1,t7` to `beqzl t7`;
+- turns the D-down test into one that always passes
+  (`andi t9,at,0x400`, where `at` is 0x400);
+- turns the Z test into one that always passes
+  (`andi t1,at,0x2000`, where `at` is 0x2000);
+- changes `addiu a1,s0,44` (`&input[1]`) in `Play_Update` to
+  `addiu a1,s0,20` (`&input[0]`).
+
+**Evidence:** `FrameAdvance_Update` and `Play_Update` are in `code` (map).
+`Input` is 0x18 bytes, `input` is at 0x14 in `GameState`, `cur.button`
+at 0 and `press.button` at 0xC. `BTN_L` is 0x0020, `BTN_R` 0x0010. 6 writes, 12 lines with checks. Original and new words (VRAM from
+`oot-ntsc-1.0.map` and the ELF; RAM is where the code writes):
+
+```
+code 0x80079164 -> RAM 0x80079164: 94ae0000 lhu t6,0(a1) => 94ae000c lhu t6,12(a1)
+code 0x80079168 -> RAM 0x80079168: 31cf0010 andi t7,t6,0x10 => 31cf0020 andi t7,t6,0x20
+code 0x8007916c -> RAM 0x8007916c: 546f000a bnel v1,t7,0x80079198 => 51e0000a beqzl t7,0x80079198
+code 0x8007917c -> RAM 0x8007917c: 33190400 andi t9,t8,0x400 => 30390400 andi t9,at,0x400
+code 0x800791a8 -> RAM 0x800791a8: 30492000 andi t1,v0,0x2000 => 30292000 andi t1,at,0x2000
+code 0x8009af50 -> RAM 0x8009af50: 2605002c addiu a1,s0,44 => 26050014 addiu a1,s0,20
+```
+
+**Revisions:** US NTSC 1.0 only. Others not checked.
+
+**Caveats:**
+
+- Not tested.
+- Changes instructions in `code`, which is always loaded at the same
+  address. Each write has a D1 line that checks the original value
+  first. The N64's instruction cache can keep running the old
+  instructions for a short time. Emulators with a recompiler (dynarec)
+  may not see the change; if the code does nothing, try an interpreter
+  core.
+- Unlike the patch, controller 1 is also used while the game is paused
+  (the patch switches to controller 2 there). In the pause menu, L turns
+  frame advance on, and then the menu only moves with R. Press L again
+  to turn it off.
+- L also turns the minimap on and off, as before.
+- Changes the same function as "Time moves only while a button or the
+  stick is pressed". Use only one.

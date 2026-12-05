@@ -313,6 +313,7 @@ and it builds.
 **Source diff:** `cheats/patches/frame-advance-on-controller-1.diff`
 **Changes:** built on the Mac. Changes `code` (`z_frame_advance.c`,
 `z_play.c`).
+**GameShark version:** see "Frame advance on controller 1 (L pauses, R steps one frame)" in `oot_gameshark.md`
 **Recorded:** 2026-11-11 00:05:19
 
 **Mechanism:** The debug frame advance is still in the retail game.
