@@ -377,7 +377,8 @@ code 0x80013490 -> RAM 0x80013490: 02202825 move a1,s1 => afa70010 sw a3,16(sp)
 
 ## Music and sound effects play 2 whole tones higher
 
-**Codes:** `D1127E90 3F80` + `81127E90 3FA1`
+**Codes (US 1.0):** `D1127E90 3F80` + `81127E90 3FA1`
+**Codes for US 1.2 (Rev 2):** `D1128760 3F80` + `81128760 3FA1`
 **Patch version:** see "Music and sound effects play 2 whole tones higher" in `oot_patches.md`
 **Recorded:** 2026-12-05 02:52:50
 
@@ -399,7 +400,17 @@ address is 0x80127E90. Read in RAM (save state): 0x3F800000 (1.0). 1 write, 2 li
 data RAM 0x80127e90 (gAudioCtx 0x80125630 + 0x2848 + 0x18, audioBufferParameters.resampleRate): 0x3F800000 (1.0) => 0x3FA10000 (1.2578125)
 ```
 
-**Revisions:** US NTSC 1.0 only. Others not checked.
+**US 1.2 evidence:** `gAudioCtx` is 0x80125F00 in the 1.2 map, and the
+struct offsets are the same. Read in RAM (save state): 0x3F800000 (1.0).
+1 write, 2 lines with checks. From the matching 1.2 build
+(`VERSION=ntsc-1.2 REGION=US`):
+
+```
+data RAM 0x80128760 (gAudioCtx 0x80125F00 + 0x2848 + 0x18, audioBufferParameters.resampleRate): 0x3F800000 (1.0) => 0x3FA10000 (1.2578125)
+```
+
+**Revisions:** US NTSC 1.0 and US 1.2 (Rev 2), each with its own codes.
+1.1 not checked.
 
 **Caveats:**
 
